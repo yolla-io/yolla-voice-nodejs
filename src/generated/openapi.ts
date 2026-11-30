@@ -499,8 +499,6 @@ export interface components {
                 wssUrl: string;
                 domain: string;
                 uri: string;
-                /** @default false */
-                registrationRequired?: boolean;
             };
             iceServers: {
                 urls: string[];
@@ -622,6 +620,15 @@ export interface components {
             };
         };
         /** @description Response */
+        InternalError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description Response */
         Unauthorized: {
             headers: {
                 [name: string]: unknown;
@@ -650,33 +657,8 @@ export interface components {
             };
             get?: never;
             put?: never;
-            /** Webhook delivery */
-            post: {
-                parameters: {
-                    query?: never;
-                    header: {
-                        "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
-                        "X-Voice-Signature": components["parameters"]["WebhookSignature"];
-                        "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
-                    };
-                    path?: never;
-                    cookie?: never;
-                };
-                requestBody?: {
-                    content: {
-                        "application/json": components["schemas"]["CallEvent"];
-                    };
-                };
-                responses: {
-                    /** @description Response */
-                    "2XX": {
-                        headers: {
-                            [name: string]: unknown;
-                        };
-                        content?: never;
-                    };
-                };
-            };
+            /** receiveCallEvent */
+            post: operations["receiveCallEvent"];
             delete?: never;
             options?: never;
             head?: never;
@@ -692,33 +674,8 @@ export interface components {
             };
             get?: never;
             put?: never;
-            /** Webhook delivery */
-            post: {
-                parameters: {
-                    query?: never;
-                    header: {
-                        "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
-                        "X-Voice-Signature": components["parameters"]["WebhookSignature"];
-                        "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
-                    };
-                    path?: never;
-                    cookie?: never;
-                };
-                requestBody?: {
-                    content: {
-                        "application/json": components["schemas"]["QualityEvent"];
-                    };
-                };
-                responses: {
-                    /** @description Response */
-                    "2XX": {
-                        headers: {
-                            [name: string]: unknown;
-                        };
-                        content?: never;
-                    };
-                };
-            };
+            /** receiveQualityEvent */
+            post: operations["receiveQualityEvent"];
             delete?: never;
             options?: never;
             head?: never;
@@ -734,33 +691,8 @@ export interface components {
             };
             get?: never;
             put?: never;
-            /** Webhook delivery */
-            post: {
-                parameters: {
-                    query?: never;
-                    header: {
-                        "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
-                        "X-Voice-Signature": components["parameters"]["WebhookSignature"];
-                        "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
-                    };
-                    path?: never;
-                    cookie?: never;
-                };
-                requestBody?: {
-                    content: {
-                        "application/json": components["schemas"]["BalanceEvent"];
-                    };
-                };
-                responses: {
-                    /** @description Response */
-                    "2XX": {
-                        headers: {
-                            [name: string]: unknown;
-                        };
-                        content?: never;
-                    };
-                };
-            };
+            /** receiveBalanceEvent */
+            post: operations["receiveBalanceEvent"];
             delete?: never;
             options?: never;
             head?: never;
@@ -776,33 +708,8 @@ export interface components {
             };
             get?: never;
             put?: never;
-            /** Webhook delivery */
-            post: {
-                parameters: {
-                    query?: never;
-                    header: {
-                        "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
-                        "X-Voice-Signature": components["parameters"]["WebhookSignature"];
-                        "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
-                    };
-                    path?: never;
-                    cookie?: never;
-                };
-                requestBody?: {
-                    content: {
-                        "application/json": components["schemas"]["TestEvent"];
-                    };
-                };
-                responses: {
-                    /** @description Response */
-                    "2XX": {
-                        headers: {
-                            [name: string]: unknown;
-                        };
-                        content?: never;
-                    };
-                };
-            };
+            /** receiveTestEvent */
+            post: operations["receiveTestEvent"];
             delete?: never;
             options?: never;
             head?: never;
@@ -842,6 +749,9 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
         };
     };
     createCall: {
@@ -877,11 +787,13 @@ export interface operations {
                     "application/json": components["schemas"]["CreateCallResponse"];
                 };
             };
+            400: components["responses"]["Error"];
             401: components["responses"]["Unauthorized"];
             402: components["responses"]["Error"];
             403: components["responses"]["Error"];
             409: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
     };
@@ -907,6 +819,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
         };
     };
     endCall: {
@@ -940,6 +854,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
     };
@@ -975,6 +890,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["Error"];
             409: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
     };
@@ -1010,6 +926,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["Error"];
             409: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
     };
@@ -1032,6 +949,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
     };
@@ -1058,6 +976,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
     };
@@ -1088,6 +1007,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Error"];
             426: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
     };
@@ -1117,6 +1037,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["Error"];
             409: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
     };
@@ -1145,6 +1066,7 @@ export interface operations {
             400: components["responses"]["Error"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
     };
@@ -1176,7 +1098,112 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["Error"];
             413: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
+        };
+    };
+    receiveCallEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
+                "X-Voice-Signature": components["parameters"]["WebhookSignature"];
+                "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CallEvent"];
+            };
+        };
+        responses: {
+            /** @description Response */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    receiveQualityEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
+                "X-Voice-Signature": components["parameters"]["WebhookSignature"];
+                "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["QualityEvent"];
+            };
+        };
+        responses: {
+            /** @description Response */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    receiveBalanceEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
+                "X-Voice-Signature": components["parameters"]["WebhookSignature"];
+                "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BalanceEvent"];
+            };
+        };
+        responses: {
+            /** @description Response */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    receiveTestEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
+                "X-Voice-Signature": components["parameters"]["WebhookSignature"];
+                "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TestEvent"];
+            };
+        };
+        responses: {
+            /** @description Response */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
 }
