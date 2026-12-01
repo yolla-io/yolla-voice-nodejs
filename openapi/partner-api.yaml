@@ -1,4 +1,4 @@
-# Partner API contract, source version 0.1.0-draft, commit 3af5474, synced 2026-11-30. Do not edit; run npm run sync-contract.
+# Partner API contract, source version 0.1.0-draft, commit 9514c62, synced 2026-12-01. Do not edit; run npm run sync-contract.
 openapi: 3.1.0
 info:
   title: Yolla Voice Partner API
@@ -52,6 +52,16 @@ paths:
           $ref: "#/components/responses/Error"
         "422":
           $ref: "#/components/responses/Error"
+        "429":
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Response
         "500":
           $ref: "#/components/responses/InternalError"
         "503":

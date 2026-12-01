@@ -13,6 +13,7 @@ export type ErrorCode =
   | "caller_blocked"
   | "caller_id_not_allowed"
   | "caller_id_invalid"
+  | "caller_id_busy"
   | "destination_blocked"
   | "user_blocked"
   | "service_unavailable"
