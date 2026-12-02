@@ -15,6 +15,12 @@ export type CreateCallParams = Schemas["CreateCallRequest"];
 export type CreateCallResponse = Schemas["CreateCallResponse"];
 export type Balance = Schemas["Balance"];
 export type NumberPrice = Schemas["NumberPrice"];
+export type PricingVersion = Schemas["PricingVersion"];
+export type PricePoint = Schemas["PricePoint"];
+export type PriceListItem = Schemas["PriceListItem"];
+export type PriceList = Schemas["PriceList"];
+export type PriceChange = Schemas["PriceChange"];
+export type PriceChanges = Schemas["PriceChanges"];
 export type ErrorBody = Schemas["ErrorBody"];
 
 export type ListCallsParams = NonNullable<paths["/v1/calls"]["get"]["parameters"]["query"]>;

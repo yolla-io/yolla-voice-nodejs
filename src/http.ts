@@ -42,7 +42,7 @@ const MAX_BACKOFF_MS = 8000;
 const BASE_BACKOFF_MS = 500;
 const MAX_RETRY_AFTER_MS = 60_000;
 
-/** The outcome of one attempt: a response under 400, or an error and whether to retry it. */
+/** The outcome of one attempt: a response under 400 (including 304 Not Modified), or an error and whether to retry it. */
 type Attempt =
   | { res: HttpResponse<unknown> }
   | { error: YollaVoiceError; retry: false }
@@ -165,8 +165,12 @@ function backoff(attempt: number): number {
   return Math.random() * Math.min(MAX_BACKOFF_MS, BASE_BACKOFF_MS * 2 ** attempt);
 }
 
-/** Reads a JSON body; a non-JSON or empty body gives undefined. */
+/** Reads a JSON body; a non-JSON or empty body, and any 204 or 304, gives undefined. */
 async function readBody(res: Response): Promise<unknown> {
+  if (res.status === 204 || res.status === 304) {
+    await res.body?.cancel();
+    return undefined;
+  }
   const type = res.headers.get("content-type") ?? "";
   if (!/[/+]json\b/i.test(type)) {
     await res.body?.cancel();

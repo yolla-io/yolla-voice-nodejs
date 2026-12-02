@@ -80,6 +80,27 @@ const price = await yolla.pricing.getNumberPrice("14155550100"); // { number, co
 
 Phone numbers are digits only, without a leading `+`. A number with `+` is rejected with a `ValidationError`.
 
+### Keep prices in sync
+
+`getPriceList()` returns your whole price list in force now, `getPriceChanges()` the approved changes that
+have not taken effect yet. Both carry the same `version`. Prices are decimal strings (`perMinute: "0.0450"`).
+
+```ts
+// 1. Read both and store them with the version.
+const list = await yolla.pricing.getPriceList(); // { version, currency, items }
+const changes = await yolla.pricing.getPriceChanges(); // { version, currency, items }
+let version = list.version;
+
+// 2. On pricing.changed (or from time to time), read again with the version you have.
+const fresh = await yolla.pricing.getPriceList({ version });
+if (fresh !== null) version = fresh.version; // null: your copy is still current (HTTP 304)
+```
+
+With `version`, the SDK sends `If-None-Match` and resolves to `null` when nothing changed. Read
+`getPriceChanges({ version })` the same way. If the two responses come with different versions, the prices
+changed between the requests: read both again. `pricing.changed` starts after your first read of either endpoint
+and can arrive out of order, so compare `event.data.version` with the version you stored.
+
 ## Pagination
 
 `calls.list` returns a promise of the first page that is also async-iterable over every call of
@@ -263,10 +284,13 @@ clock (`toleranceSec`, default 300).
 ### Events
 
 `call.initiated`, `call.answered`, `call.held`, `call.unheld`, `call.hold_failed`, `call.completed`,
-`call.billed`, `call.expired`, `call.quality`, `balance.low`, `webhook.test`.
+`call.billed`, `call.expired`, `call.quality`, `balance.low`, `pricing.changed`, `webhook.test`.
 
 `call.billed` is sent once per call, after `call.completed`, when the final billing record is applied. It has the
 same shape as `call.completed` (`data.call`), and its `price` and `billedDuration` are final.
+
+`pricing.changed` carries only the new pricing version (`data.version`); read the prices again, see
+[Keep prices in sync](#keep-prices-in-sync).
 
 Every event has `id`, `type`, `seq`, `createdAt` and `data`.
 
@@ -275,7 +299,7 @@ Every event has `id`, `type`, `seq`, `createdAt` and `data`.
   each attempt. Deduplicate by `event.id`.
 - **Order.** Deliveries can arrive out of order. For `call.*` events with `data.call`, `seq` orders
   the events of one call: apply the event only if its `seq` is greater than the last one you stored.
-  `seq` is 0 for `call.quality`, `balance.low` and `webhook.test`.
+  `seq` is 0 for `call.quality`, `balance.low`, `pricing.changed` and `webhook.test`.
 - **Answer fast.** Store the event and answer 200, then do slow work in a queue.
 - **Secret rotation.** Rotate the secret in the dashboard. The new secret works immediately. During
   your own switch, pass both: `secret: [newSecret, oldSecret]`. A signature matching any of them is

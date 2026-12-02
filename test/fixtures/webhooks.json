@@ -16,6 +16,11 @@
       "name": "call.billed",
       "body": "{\"id\":\"evt_01JDPA5R7S8T9V0W1X2Y3Z4A5B\",\"type\":\"call.billed\",\"seq\":5,\"createdAt\":\"2026-11-23T10:20:05.000Z\",\"data\":{\"call\":{\"id\":\"call_01JDPA0B1C2D3E4F5G6H7J8K9N\",\"externalUserId\":\"user-42\",\"status\":\"completed\",\"billedDuration\":61,\"price\":{\"amount\":\"0.1220\",\"currency\":\"USD\"}}}}",
       "signature": "v1=eca7fcbe0718b90048b65dbb165b21c140e8646e93efdfd0d39c74b3cc9db4b1"
+    },
+    {
+      "name": "pricing.changed",
+      "body": "{\"id\":\"evt_01JDPB2C3D4E5F6G7H8J9K0M1N\",\"type\":\"pricing.changed\",\"seq\":0,\"createdAt\":\"2026-11-23T11:00:00.000Z\",\"data\":{\"version\":\"rv_01J9ZK3V6H2M8Q4R5S6T7V8W9X\"}}",
+      "signature": "v1=2353cf1295bf5e5c3d11d3f2778897f9d62520a3277f8685dc895f1f3c78f4cc"
     }
   ]
 }

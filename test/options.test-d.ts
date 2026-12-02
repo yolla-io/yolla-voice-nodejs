@@ -2,6 +2,8 @@ import { describe, expectTypeOf, it } from "vitest";
 import { YollaVoice } from "../src/client.js";
 import type { RequestOptions } from "../src/http.js";
 import type { CreateCallOptions } from "../src/resources/calls.js";
+import type { PricingReadOptions } from "../src/resources/pricing.js";
+import type { PriceChanges, PriceList } from "../src/types.js";
 import { createWebhookHandler, type WebhookHandlerOptions } from "../src/webhooks/handler.js";
 import { type SignWebhookOptions, signWebhook } from "../src/webhooks/sign.js";
 import { type VerifyWebhookOptions, verifyWebhook } from "../src/webhooks/verify.js";
@@ -32,6 +34,22 @@ describe("options accept undefined values", () => {
     };
     const create: CreateCallOptions = { ...opts, idempotencyKey: maybe };
     expectTypeOf(create).toMatchTypeOf<RequestOptions>();
+    const pricing: PricingReadOptions = { ...opts, version: maybe };
+    expectTypeOf(pricing).toMatchTypeOf<RequestOptions>();
+  });
+
+  it("pricing reads are nullable only with a version", () => {
+    const client = new YollaVoice();
+    expectTypeOf(client.pricing.getPriceList()).resolves.toEqualTypeOf<PriceList>();
+    expectTypeOf(
+      client.pricing.getPriceChanges({ timeoutMs: 1 }),
+    ).resolves.toEqualTypeOf<PriceChanges>();
+    expectTypeOf(
+      client.pricing.getPriceList({ version: "v" }),
+    ).resolves.toEqualTypeOf<PriceList | null>();
+    expectTypeOf(
+      client.pricing.getPriceChanges({ version: maybe }),
+    ).resolves.toEqualTypeOf<PriceChanges | null>();
   });
 
   it("webhook verify, sign and handler options", () => {
@@ -69,6 +87,7 @@ describe("handler callbacks", () => {
       on: {
         "call.completed": (event) => insert(event.data.call),
         "balance.low": (event) => event.data.available.amount,
+        "pricing.changed": (event) => event.data.version,
       },
       onUnhandled: (event) => insert(event),
       onError: (err) => String(err),

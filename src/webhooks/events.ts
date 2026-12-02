@@ -16,6 +16,9 @@ export type CallQualityEvent = Schemas["QualityEvent"];
 /** `balance.low`: the balance fell below the threshold. */
 export type BalanceLowEvent = Schemas["BalanceEvent"];
 
+/** `pricing.changed`: your prices changed; `data.version` is the new pricing version. */
+export type PricingChangedEvent = Schemas["PricingEvent"];
+
 /** `webhook.test`: sent from the dashboard to check the endpoint; carries no call. */
 export type WebhookTestEvent = Schemas["TestEvent"];
 
@@ -23,6 +26,7 @@ export type KnownWebhookEvent =
   | CallWebhookEvent
   | CallQualityEvent
   | BalanceLowEvent
+  | PricingChangedEvent
   | WebhookTestEvent;
 
 export type WebhookEventType = KnownWebhookEvent["type"];
@@ -54,6 +58,7 @@ const KNOWN_TYPES: Record<WebhookEventType, true> = {
   "call.expired": true,
   "call.quality": true,
   "balance.low": true,
+  "pricing.changed": true,
   "webhook.test": true,
 };
 

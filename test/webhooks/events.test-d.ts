@@ -6,6 +6,7 @@ import {
   type CallQualityEvent,
   isKnownWebhookEvent,
   type KnownWebhookEvent,
+  type PricingChangedEvent,
   type UnknownWebhookEvent,
   type WebhookEvent,
   type WebhookEventOf,
@@ -33,6 +34,12 @@ describe("webhook event types", () => {
     }
   });
 
+  it("narrows pricing.changed to the new version", () => {
+    if (event.type === "pricing.changed") {
+      expectTypeOf(event.data).toEqualTypeOf<{ version: string }>();
+    }
+  });
+
   it("gives call.quality a quality summary", () => {
     expectTypeOf<
       WebhookEventOf<"call.quality">["data"]["quality"]
@@ -40,7 +47,7 @@ describe("webhook event types", () => {
     expectTypeOf<WebhookEventOf<"call.quality">["type"]>().toEqualTypeOf<"call.quality">();
   });
 
-  it("lists the eleven known types", () => {
+  it("lists the twelve known types", () => {
     expectTypeOf<WebhookEventType>().toEqualTypeOf<
       | "call.initiated"
       | "call.answered"
@@ -52,6 +59,7 @@ describe("webhook event types", () => {
       | "call.expired"
       | "call.quality"
       | "balance.low"
+      | "pricing.changed"
       | "webhook.test"
     >();
   });
@@ -67,6 +75,7 @@ describe("webhook event types", () => {
     type Schemas = components["schemas"];
     expectTypeOf<CallQualityEvent>().toEqualTypeOf<Schemas["QualityEvent"]>();
     expectTypeOf<BalanceLowEvent>().toEqualTypeOf<Schemas["BalanceEvent"]>();
+    expectTypeOf<PricingChangedEvent>().toEqualTypeOf<Schemas["PricingEvent"]>();
     expectTypeOf<WebhookTestEvent>().toEqualTypeOf<Schemas["TestEvent"]>();
     expectTypeOf<WebhookTestEvent["seq"]>().toEqualTypeOf<0>();
     expectTypeOf<WebhookEventOf<"call.completed">["data"]>().toEqualTypeOf<

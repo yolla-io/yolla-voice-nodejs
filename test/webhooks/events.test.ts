@@ -12,6 +12,7 @@ describe("isKnownWebhookEvent", () => {
       "call.billed",
       "call.quality",
       "balance.low",
+      "pricing.changed",
     ]) {
       expect(isKnownWebhookEvent(event(type))).toBe(true);
     }

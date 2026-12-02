@@ -124,6 +124,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/pricing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getPricing */
+        get: operations["getPricing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pricing/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getPricingChanges */
+        get: operations["getPricingChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/gateway": {
         parameters: {
             query?: never;
@@ -354,6 +388,22 @@ export interface webhooks {
         patch?: never;
         trace?: never;
     };
+    "pricing.changed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "webhook.test": {
         parameters: {
             query?: never;
@@ -466,6 +516,38 @@ export interface components {
             number: components["schemas"]["Destination"];
             country?: string;
             rate: components["schemas"]["Rate"];
+        };
+        PricingVersion: string;
+        PricePoint: {
+            perMinute: string;
+            firstIncrementSec: number;
+            nextIncrementSec: number;
+        };
+        PriceListItem: {
+            prefix: string;
+            description: string;
+        } & components["schemas"]["PricePoint"];
+        PriceList: {
+            version: components["schemas"]["PricingVersion"];
+            currency: string;
+            items: components["schemas"]["PriceListItem"][];
+        };
+        PriceChange: {
+            prefix: string;
+            description: string;
+            /** @enum {string} */
+            kind: "price" | "added" | "removed";
+            /** @enum {string} */
+            direction: "worse" | "better";
+            /** Format: date-time */
+            effectiveFrom: string;
+            old: components["schemas"]["PricePoint"] | null;
+            new: components["schemas"]["PricePoint"] | null;
+        };
+        PriceChanges: {
+            version: components["schemas"]["PricingVersion"];
+            currency: string;
+            items: components["schemas"]["PriceChange"][];
         };
         GatewayRequest: {
             deviceId: string;
@@ -608,6 +690,13 @@ export interface components {
             type: "balance.low";
             data: components["schemas"]["Balance"];
         };
+        PricingEvent: components["schemas"]["EventEnvelope"] & {
+            /** @constant */
+            type: "pricing.changed";
+            data: {
+                version: components["schemas"]["PricingVersion"];
+            };
+        };
     };
     responses: {
         /** @description Response */
@@ -643,10 +732,13 @@ export interface components {
         IdempotencyKey: string;
         WebhookTimestamp: number;
         WebhookSignature: string;
+        IfNoneMatch: string;
         WebhookDeliveryId: string;
     };
     requestBodies: never;
-    headers: never;
+    headers: {
+        PricingETag: string;
+    };
     pathItems: {
         CallWebhook: {
             parameters: {
@@ -693,6 +785,23 @@ export interface components {
             put?: never;
             /** receiveBalanceEvent */
             post: operations["receiveBalanceEvent"];
+            delete?: never;
+            options?: never;
+            head?: never;
+            patch?: never;
+            trace?: never;
+        };
+        PricingWebhook: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            get?: never;
+            put?: never;
+            /** receivePricingEvent */
+            post: operations["receivePricingEvent"];
             delete?: never;
             options?: never;
             head?: never;
@@ -990,6 +1099,74 @@ export interface operations {
             503: components["responses"]["Error"];
         };
     };
+    getPricing: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response */
+            200: {
+                headers: {
+                    ETag: components["headers"]["PricingETag"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceList"];
+                };
+            };
+            /** @description Response */
+            304: {
+                headers: {
+                    ETag: components["headers"]["PricingETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
+        };
+    };
+    getPricingChanges: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response */
+            200: {
+                headers: {
+                    ETag: components["headers"]["PricingETag"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceChanges"];
+                };
+            };
+            /** @description Response */
+            304: {
+                headers: {
+                    ETag: components["headers"]["PricingETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
+        };
+    };
     getGateway: {
         parameters: {
             query?: never;
@@ -1178,6 +1355,32 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["BalanceEvent"];
+            };
+        };
+        responses: {
+            /** @description Response */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    receivePricingEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
+                "X-Voice-Signature": components["parameters"]["WebhookSignature"];
+                "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PricingEvent"];
             };
         };
         responses: {

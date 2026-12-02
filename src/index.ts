@@ -18,6 +18,7 @@ export {
 export type { RequestOptions } from "./http.js";
 export type { CallPage, CallPagePromise } from "./pagination.js";
 export type { CreateCallOptions, CreateCallResult } from "./resources/calls.js";
+export type { PricingReadOptions } from "./resources/pricing.js";
 export type {
   Balance,
   Call,
@@ -32,6 +33,12 @@ export type {
   ListCallsParams,
   Money,
   NumberPrice,
+  PriceChange,
+  PriceChanges,
+  PriceList,
+  PriceListItem,
+  PricePoint,
+  PricingVersion,
   paths,
   QualitySummary,
   Rate,
@@ -44,6 +51,7 @@ export {
   type CallWebhookEventType,
   isKnownWebhookEvent,
   type KnownWebhookEvent,
+  type PricingChangedEvent,
   type UnknownWebhookEvent,
   type WebhookEvent,
   type WebhookEventOf,
