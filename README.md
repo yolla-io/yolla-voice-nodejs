@@ -101,6 +101,59 @@ With `version`, the SDK sends `If-None-Match` and resolves to `null` when nothin
 changed between the requests: read both again. `pricing.changed` starts after your first read of either endpoint
 and can arrive out of order, so compare `event.data.version` with the version you stored.
 
+## Phone verification
+
+Confirm that a user owns a phone number: send a code by SMS, WhatsApp, flash call or voice, then check the code
+the user types. Each send is charged to your balance at your tariff price. A confirmed number is kept in your
+list of verified numbers.
+
+```ts
+import { ValidationError } from "@yolla-io/yolla-voice-nodejs";
+
+// 1. Which methods work for this number, in the recommended order, with prices.
+const { items } = await yolla.verifications.listMethods("4915112345678");
+
+// 2. Send a code. The first method is used when you pass none; `voice` needs a `language`.
+const sent = await yolla.verifications.create({
+  phone: "4915112345678",
+  externalUserId: "app-user-8812",
+  method: "sms",
+}); // { verificationId, method, expiresAt, codeLength, price, currency }
+
+// 3. Check the code the user typed.
+try {
+  await yolla.verifications.check(sent.verificationId, { code: "482913" });
+} catch (err) {
+  if (err instanceof ValidationError && err.code === "invalid_code") {
+    // Wrong code: one of the 5 checks is used.
+  }
+}
+
+// Send again (by the same method, or pass another one) and read the state.
+await yolla.verifications.resend(sent.verificationId, { method: "voice", language: "en" });
+const verification = await yolla.verifications.get(sent.verificationId);
+
+// Verified numbers
+const page = await yolla.verifiedNumbers.list({ externalUserId: "app-user-8812" });
+// page.items, page.nextCursor: pass it as `cursor` to read the next page; null on the last page
+await yolla.verifiedNumbers.delete("4915112345678");
+```
+
+`verifications.create` is idempotent like `calls.create`: pass `idempotencyKey` (default: a random UUID kept across
+retries). `check` and `resend` are not retried by the SDK, because a repeat could use another check or charge twice.
+Error codes: `insufficient_funds` (402), `verification_not_found` (404), `verification_failed` (409),
+`verification_expired` (410), `invalid_code` (422), `method_not_available` (422), `rate_limited` (429, see
+`retryAfterMs`), `provider_unavailable` (503, the charge is returned).
+
+Verification prices come from the pricing calls with `product: "verification"`, by prefix and method:
+
+```ts
+const prices = await yolla.pricing.getPriceList({ product: "verification" });
+const upcoming = await yolla.pricing.getPriceChanges({ product: "verification", version });
+```
+
+The `verification.verified` and `verification.failed` webhook events tell you the outcome (see [Events](#events)).
+
 ## Pagination
 
 `calls.list` returns a promise of the first page that is also async-iterable over every call of
@@ -284,13 +337,19 @@ clock (`toleranceSec`, default 300).
 ### Events
 
 `call.initiated`, `call.answered`, `call.held`, `call.unheld`, `call.hold_failed`, `call.completed`,
-`call.billed`, `call.expired`, `call.quality`, `balance.low`, `pricing.changed`, `webhook.test`.
+`call.billed`, `call.expired`, `call.quality`, `balance.low`, `pricing.changed`, `verification.verified`,
+`verification.failed`, `webhook.test`.
 
 `call.billed` is sent once per call, after `call.completed`, when the final billing record is applied. It has the
 same shape as `call.completed` (`data.call`), and its `price` and `billedDuration` are final.
 
-`pricing.changed` carries only the new pricing version (`data.version`); read the prices again, see
+`pricing.changed` carries only the new pricing version (`data.version`) and `data.product` (`call`,
+`verification` or `null`, meaning possibly both); read the prices again, see
 [Keep prices in sync](#keep-prices-in-sync).
+
+`verification.verified` and `verification.failed` carry `data.verificationId`, `phone`, `externalUserId` (`null`
+for a verification started in the dashboard), `method` and `source`; `verification.failed` also has `data.reason`
+(`checks_exhausted` or `expired`).
 
 Every event has `id`, `type`, `seq`, `createdAt` and `data`.
 
@@ -299,7 +358,7 @@ Every event has `id`, `type`, `seq`, `createdAt` and `data`.
   each attempt. Deduplicate by `event.id`.
 - **Order.** Deliveries can arrive out of order. For `call.*` events with `data.call`, `seq` orders
   the events of one call: apply the event only if its `seq` is greater than the last one you stored.
-  `seq` is 0 for `call.quality`, `balance.low`, `pricing.changed` and `webhook.test`.
+  `seq` is 0 for `call.quality`, `balance.low`, `pricing.changed`, `verification.*` and `webhook.test`.
 - **Answer fast.** Store the event and answer 200, then do slow work in a queue.
 - **Secret rotation.** Rotate the secret in the dashboard. The new secret works immediately. During
   your own switch, pass both: `secret: [newSecret, oldSecret]`. A signature matching any of them is

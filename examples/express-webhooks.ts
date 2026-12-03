@@ -10,6 +10,12 @@ const handler = createWebhookHandler({
     "balance.low": (event) => {
       console.log("Low balance", event.data.available.amount);
     },
+    "verification.verified": (event) => {
+      console.log("Number verified", event.data.phone, event.data.externalUserId);
+    },
+    "verification.failed": (event) => {
+      console.log("Verification failed", event.data.verificationId, event.data.reason);
+    },
     "pricing.changed": (event) => {
       // Read the prices again: yolla.pricing.getPriceList({ version: storedVersion }).
       console.log("Prices changed, new version", event.data.version);

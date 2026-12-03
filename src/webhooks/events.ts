@@ -19,6 +19,12 @@ export type BalanceLowEvent = Schemas["BalanceEvent"];
 /** `pricing.changed`: your prices changed; `data.version` is the new pricing version. */
 export type PricingChangedEvent = Schemas["PricingEvent"];
 
+/** `verification.verified`: a right code was checked, the number is verified. */
+export type VerificationVerifiedEvent = Schemas["VerificationVerifiedEvent"];
+
+/** `verification.failed`: the checks are used up or the code expired; `data.reason` says which. */
+export type VerificationFailedEvent = Schemas["VerificationFailedEvent"];
+
 /** `webhook.test`: sent from the dashboard to check the endpoint; carries no call. */
 export type WebhookTestEvent = Schemas["TestEvent"];
 
@@ -27,6 +33,8 @@ export type KnownWebhookEvent =
   | CallQualityEvent
   | BalanceLowEvent
   | PricingChangedEvent
+  | VerificationVerifiedEvent
+  | VerificationFailedEvent
   | WebhookTestEvent;
 
 export type WebhookEventType = KnownWebhookEvent["type"];
@@ -59,6 +67,8 @@ const KNOWN_TYPES: Record<WebhookEventType, true> = {
   "call.quality": true,
   "balance.low": true,
   "pricing.changed": true,
+  "verification.verified": true,
+  "verification.failed": true,
   "webhook.test": true,
 };
 

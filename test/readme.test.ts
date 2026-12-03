@@ -6,6 +6,7 @@ const SECTIONS = [
   "Quick start",
   "Configuration",
   "Calls",
+  "Phone verification",
   "Pagination",
   "Errors",
   "Retries and idempotency",

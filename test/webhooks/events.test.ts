@@ -13,6 +13,8 @@ describe("isKnownWebhookEvent", () => {
       "call.quality",
       "balance.low",
       "pricing.changed",
+      "verification.verified",
+      "verification.failed",
     ]) {
       expect(isKnownWebhookEvent(event(type))).toBe(true);
     }

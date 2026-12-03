@@ -3,7 +3,12 @@ import { YollaVoice } from "../src/client.js";
 import type { RequestOptions } from "../src/http.js";
 import type { CreateCallOptions } from "../src/resources/calls.js";
 import type { PricingReadOptions } from "../src/resources/pricing.js";
-import type { PriceChanges, PriceList } from "../src/types.js";
+import type {
+  PriceChanges,
+  PriceList,
+  VerificationPriceChanges,
+  VerificationPriceList,
+} from "../src/types.js";
 import { createWebhookHandler, type WebhookHandlerOptions } from "../src/webhooks/handler.js";
 import { type SignWebhookOptions, signWebhook } from "../src/webhooks/sign.js";
 import { type VerifyWebhookOptions, verifyWebhook } from "../src/webhooks/verify.js";
@@ -52,6 +57,19 @@ describe("options accept undefined values", () => {
     ).resolves.toEqualTypeOf<PriceChanges | null>();
   });
 
+  it("verification pricing reads have their own types", () => {
+    const client = new YollaVoice();
+    expectTypeOf(
+      client.pricing.getPriceList({ product: "verification" }),
+    ).resolves.toEqualTypeOf<VerificationPriceList>();
+    expectTypeOf(
+      client.pricing.getPriceChanges({ product: "verification", version: "v" }),
+    ).resolves.toEqualTypeOf<VerificationPriceChanges | null>();
+    expectTypeOf(
+      client.pricing.getPriceList({ product: "call" }),
+    ).resolves.toEqualTypeOf<PriceList>();
+  });
+
   it("webhook verify, sign and handler options", () => {
     const verify: VerifyWebhookOptions = {
       secret: maybeSecrets,
@@ -88,6 +106,8 @@ describe("handler callbacks", () => {
         "call.completed": (event) => insert(event.data.call),
         "balance.low": (event) => event.data.available.amount,
         "pricing.changed": (event) => event.data.version,
+        "verification.verified": (event) => event.data.verificationId,
+        "verification.failed": (event) => event.data.reason,
       },
       onUnhandled: (event) => insert(event),
       onError: (err) => String(err),

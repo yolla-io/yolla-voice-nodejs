@@ -36,7 +36,20 @@ describe("webhook event types", () => {
 
   it("narrows pricing.changed to the new version", () => {
     if (event.type === "pricing.changed") {
-      expectTypeOf(event.data).toEqualTypeOf<{ version: string }>();
+      expectTypeOf(event.data).toEqualTypeOf<{
+        version: string;
+        product: "call" | "verification" | null;
+      }>();
+    }
+  });
+
+  it("narrows verification events", () => {
+    if (event.type === "verification.verified") {
+      expectTypeOf(event.data.verificationId).toBeString();
+      expectTypeOf(event.data.externalUserId).toEqualTypeOf<string | null>();
+    }
+    if (event.type === "verification.failed") {
+      expectTypeOf(event.data.reason).toEqualTypeOf<"checks_exhausted" | "expired">();
     }
   });
 
@@ -47,7 +60,7 @@ describe("webhook event types", () => {
     expectTypeOf<WebhookEventOf<"call.quality">["type"]>().toEqualTypeOf<"call.quality">();
   });
 
-  it("lists the twelve known types", () => {
+  it("lists the fourteen known types", () => {
     expectTypeOf<WebhookEventType>().toEqualTypeOf<
       | "call.initiated"
       | "call.answered"
@@ -60,6 +73,8 @@ describe("webhook event types", () => {
       | "call.quality"
       | "balance.low"
       | "pricing.changed"
+      | "verification.verified"
+      | "verification.failed"
       | "webhook.test"
     >();
   });

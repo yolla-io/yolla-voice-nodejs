@@ -19,18 +19,22 @@ export type { RequestOptions } from "./http.js";
 export type { CallPage, CallPagePromise } from "./pagination.js";
 export type { CreateCallOptions, CreateCallResult } from "./resources/calls.js";
 export type { PricingReadOptions } from "./resources/pricing.js";
+export type { CreateVerificationOptions } from "./resources/verifications.js";
 export type {
   Balance,
   Call,
   CallList,
   CallStatus,
+  CheckVerificationParams,
   CreateCallParams,
   CreateCallResponse,
+  CreateVerificationParams,
   components,
   Destination,
   EndReason,
   ErrorBody,
   ListCallsParams,
+  ListVerifiedNumbersParams,
   Money,
   NumberPrice,
   PriceChange,
@@ -42,6 +46,21 @@ export type {
   paths,
   QualitySummary,
   Rate,
+  ResendVerificationParams,
+  Verification,
+  VerificationAttempt,
+  VerificationChecked,
+  VerificationMethod,
+  VerificationMethodName,
+  VerificationMethods,
+  VerificationPriceChange,
+  VerificationPriceChanges,
+  VerificationPriceList,
+  VerificationPriceListItem,
+  VerificationPricePoint,
+  VerificationSent,
+  VerifiedNumber,
+  VerifiedNumberList,
 } from "./types.js";
 export { VERSION } from "./version.js";
 export {
@@ -53,6 +72,8 @@ export {
   type KnownWebhookEvent,
   type PricingChangedEvent,
   type UnknownWebhookEvent,
+  type VerificationFailedEvent,
+  type VerificationVerifiedEvent,
   type WebhookEvent,
   type WebhookEventOf,
   type WebhookEventType,

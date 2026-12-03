@@ -226,6 +226,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/verifications/methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getVerificationMethods */
+        get: operations["getVerificationMethods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** createVerification */
+        post: operations["createVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verifications/{verificationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getVerification */
+        get: operations["getVerification"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verifications/{verificationId}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** checkVerification */
+        post: operations["checkVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verifications/{verificationId}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** resendVerification */
+        post: operations["resendVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verified-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** listVerifiedNumbers */
+        get: operations["listVerifiedNumbers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/verified-numbers/{phone}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** deleteVerifiedNumber */
+        delete: operations["deleteVerifiedNumber"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export interface webhooks {
     "call.initiated": {
@@ -404,6 +523,38 @@ export interface webhooks {
         patch?: never;
         trace?: never;
     };
+    "verification.verified": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "verification.failed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "webhook.test": {
         parameters: {
             query?: never;
@@ -543,6 +694,37 @@ export interface components {
             effectiveFrom: string;
             old: components["schemas"]["PricePoint"] | null;
             new: components["schemas"]["PricePoint"] | null;
+        };
+        VerificationPricePoint: {
+            price: string;
+        };
+        VerificationPriceListItem: {
+            prefix: string;
+            /** @enum {string} */
+            method: "sms" | "whatsapp" | "flash_call" | "voice";
+        } & components["schemas"]["VerificationPricePoint"];
+        VerificationPriceList: {
+            version: components["schemas"]["PricingVersion"];
+            currency: string;
+            items: components["schemas"]["VerificationPriceListItem"][];
+        };
+        VerificationPriceChange: {
+            prefix: string;
+            /** @enum {string} */
+            method: "sms" | "whatsapp" | "flash_call" | "voice";
+            /** @enum {string} */
+            kind: "price" | "added" | "removed";
+            /** @enum {string} */
+            direction: "worse" | "better";
+            /** Format: date-time */
+            effectiveFrom: string;
+            old: components["schemas"]["VerificationPricePoint"] | null;
+            new: components["schemas"]["VerificationPricePoint"] | null;
+        };
+        VerificationPriceChanges: {
+            version: components["schemas"]["PricingVersion"];
+            currency: string;
+            items: components["schemas"]["VerificationPriceChange"][];
         };
         PriceChanges: {
             version: components["schemas"]["PricingVersion"];
@@ -690,11 +872,116 @@ export interface components {
             type: "balance.low";
             data: components["schemas"]["Balance"];
         };
+        /** @enum {string} */
+        VerificationMethodName: "sms" | "whatsapp" | "flash_call" | "voice";
+        VerificationMethod: {
+            method: components["schemas"]["VerificationMethodName"];
+            price: string;
+            currency: string;
+            codeLength: number;
+            codeTtlSeconds: number;
+            languages?: string[];
+        };
+        CreateVerificationRequest: {
+            phone: components["schemas"]["E164"];
+            externalUserId: string;
+            method?: components["schemas"]["VerificationMethodName"];
+            language?: string;
+        };
+        ResendVerificationRequest: {
+            method?: components["schemas"]["VerificationMethodName"];
+            language?: string;
+        };
+        CheckVerificationRequest: {
+            code: string;
+        };
+        VerificationSent: {
+            verificationId: string;
+            method: components["schemas"]["VerificationMethodName"];
+            /** Format: date-time */
+            expiresAt: string;
+            codeLength: number;
+            price: string;
+            currency: string;
+        };
+        VerificationChecked: {
+            /** @constant */
+            status: "verified";
+            phone: components["schemas"]["E164"];
+            externalUserId: string | null;
+        };
+        VerificationAttempt: {
+            attemptId: string;
+            method: components["schemas"]["VerificationMethodName"];
+            language: string | null;
+            /** @enum {string} */
+            deliveryStatus: "sent" | "delivered" | "undelivered" | "rejected" | "unknown";
+            price: string;
+            currency: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        Verification: {
+            verificationId: string;
+            phone: components["schemas"]["E164"];
+            externalUserId: string | null;
+            /** @enum {string} */
+            source: "api" | "dashboard";
+            /** @enum {string} */
+            status: "pending" | "verified" | "failed" | "expired";
+            codeLength: number;
+            /** Format: date-time */
+            expiresAt: string;
+            checks: number;
+            resends: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            verifiedAt: string | null;
+            attempts: components["schemas"]["VerificationAttempt"][];
+        };
+        VerifiedNumber: {
+            phone: components["schemas"]["E164"];
+            externalUserId: string | null;
+            /** @enum {string} */
+            source: "api" | "dashboard";
+            method: components["schemas"]["VerificationMethodName"];
+            verificationId: string;
+            /** Format: date-time */
+            verifiedAt: string;
+        };
+        VerificationEventData: {
+            verificationId: string;
+            phone: components["schemas"]["E164"];
+            externalUserId: string | null;
+            method: components["schemas"]["VerificationMethodName"];
+            /** @enum {string} */
+            source: "api" | "dashboard";
+        };
+        VerificationVerifiedEvent: components["schemas"]["EventEnvelope"] & {
+            /** @constant */
+            type: "verification.verified";
+            /** @constant */
+            seq?: 0;
+            data: components["schemas"]["VerificationEventData"];
+        };
+        VerificationFailedEvent: components["schemas"]["EventEnvelope"] & {
+            /** @constant */
+            type: "verification.failed";
+            /** @constant */
+            seq?: 0;
+            data: components["schemas"]["VerificationEventData"] & {
+                /** @enum {string} */
+                reason: "checks_exhausted" | "expired";
+            };
+        };
         PricingEvent: components["schemas"]["EventEnvelope"] & {
             /** @constant */
             type: "pricing.changed";
             data: {
                 version: components["schemas"]["PricingVersion"];
+                /** @enum {string|null} */
+                product: "call" | "verification" | null;
             };
         };
     };
@@ -729,9 +1016,11 @@ export interface components {
     };
     parameters: {
         CallId: string;
+        VerificationId: string;
         IdempotencyKey: string;
         WebhookTimestamp: number;
         WebhookSignature: string;
+        PricingProduct: "call" | "verification";
         IfNoneMatch: string;
         WebhookDeliveryId: string;
     };
@@ -802,6 +1091,40 @@ export interface components {
             put?: never;
             /** receivePricingEvent */
             post: operations["receivePricingEvent"];
+            delete?: never;
+            options?: never;
+            head?: never;
+            patch?: never;
+            trace?: never;
+        };
+        VerificationVerifiedWebhook: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            get?: never;
+            put?: never;
+            /** receiveVerificationVerifiedEvent */
+            post: operations["receiveVerificationVerifiedEvent"];
+            delete?: never;
+            options?: never;
+            head?: never;
+            patch?: never;
+            trace?: never;
+        };
+        VerificationFailedWebhook: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            get?: never;
+            put?: never;
+            /** receiveVerificationFailedEvent */
+            post: operations["receiveVerificationFailedEvent"];
             delete?: never;
             options?: never;
             head?: never;
@@ -1101,7 +1424,9 @@ export interface operations {
     };
     getPricing: {
         parameters: {
-            query?: never;
+            query?: {
+                product?: components["parameters"]["PricingProduct"];
+            };
             header?: {
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
@@ -1117,7 +1442,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PriceList"];
+                    "application/json": components["schemas"]["PriceList"] | components["schemas"]["VerificationPriceList"];
                 };
             };
             /** @description Response */
@@ -1129,13 +1454,16 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Error"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
     };
     getPricingChanges: {
         parameters: {
-            query?: never;
+            query?: {
+                product?: components["parameters"]["PricingProduct"];
+            };
             header?: {
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
@@ -1151,7 +1479,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PriceChanges"];
+                    "application/json": components["schemas"]["PriceChanges"] | components["schemas"]["VerificationPriceChanges"];
                 };
             };
             /** @description Response */
@@ -1163,6 +1491,7 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Error"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Error"];
         };
@@ -1289,6 +1618,241 @@ export interface operations {
             503: components["responses"]["Error"];
         };
     };
+    getVerificationMethods: {
+        parameters: {
+            query: {
+                phone: components["schemas"]["E164"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["VerificationMethod"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
+        };
+    };
+    createVerification: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationSent"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Unauthorized"];
+            402: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            /** @description Response */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
+        };
+    };
+    getVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                verificationId: components["parameters"]["VerificationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Verification"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
+        };
+    };
+    checkVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                verificationId: components["parameters"]["VerificationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckVerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationChecked"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            410: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
+        };
+    };
+    resendVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                verificationId: components["parameters"]["VerificationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResendVerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationSent"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Unauthorized"];
+            402: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            410: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            /** @description Response */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
+        };
+    };
+    listVerifiedNumbers: {
+        parameters: {
+            query?: {
+                phone?: components["schemas"]["E164"];
+                externalUserId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["VerifiedNumber"][];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
+        };
+    };
+    deleteVerifiedNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                phone: components["schemas"]["E164"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Error"];
+        };
+    };
     receiveCallEvent: {
         parameters: {
             query?: never;
@@ -1381,6 +1945,58 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["PricingEvent"];
+            };
+        };
+        responses: {
+            /** @description Response */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    receiveVerificationVerifiedEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
+                "X-Voice-Signature": components["parameters"]["WebhookSignature"];
+                "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["VerificationVerifiedEvent"];
+            };
+        };
+        responses: {
+            /** @description Response */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    receiveVerificationFailedEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Voice-Timestamp": components["parameters"]["WebhookTimestamp"];
+                "X-Voice-Signature": components["parameters"]["WebhookSignature"];
+                "X-Voice-Delivery-Id": components["parameters"]["WebhookDeliveryId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["VerificationFailedEvent"];
             };
         };
         responses: {
