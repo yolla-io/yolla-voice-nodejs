@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+### Minor Changes
+
+- 88b68b8: Add phone verification: `verifications.listMethods()`, `create()`, `get()`, `check()` and `resend()`, and
+  `verifiedNumbers.list()` and `delete()`. Add the `verification.verified` and `verification.failed` webhook events
+  (`VerificationVerifiedEvent`, `VerificationFailedEvent`), the `product: "verification"` option of
+  `pricing.getPriceList()` and `pricing.getPriceChanges()`, and the `product` field of `pricing.changed`.
+
 ## 0.4.0
 
 ### Minor Changes
