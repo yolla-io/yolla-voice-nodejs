@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1
+
+### Patch Changes
+
+- b8ae727: Drop a leading `+` from phone numbers before sending them: `calls.create()` (`to`, `from`),
+  `pricing.getNumberPrice()`, `verifications.listMethods()` and `create()`, `verifiedNumbers.list()` (`phone`) and
+  `delete()`. The API takes digits only and rejected `+14155550100` with a `ValidationError`.
+
 ## 0.5.0
 
 ### Minor Changes
