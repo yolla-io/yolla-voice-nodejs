@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { HttpClient, RequestOptions } from "../http.js";
+import { stripPlus } from "../number.js";
 import { type CallPagePromise, listCallPages } from "../pagination.js";
 import type {
   Call,
@@ -40,7 +41,11 @@ export class Calls {
       {
         method: "POST",
         path: "/v1/calls",
-        body: params,
+        body: {
+          ...params,
+          to: stripPlus(params.to),
+          ...(params.from === undefined ? {} : { from: stripPlus(params.from) }),
+        },
         headers: { "Idempotency-Key": idempotencyKey },
         retryable: true,
       },

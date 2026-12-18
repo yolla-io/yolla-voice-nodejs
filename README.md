@@ -78,7 +78,8 @@ const balance = await yolla.balance.get(); // { billingMode, balance, creditLimi
 const price = await yolla.pricing.getNumberPrice("14155550100"); // { number, country, rate }
 ```
 
-Phone numbers are digits only, without a leading `+`. A number with `+` is rejected with a `ValidationError`.
+Phone numbers are in international format, digits only (`14155550100`). A leading `+` is dropped before the
+request is sent, so `+14155550100` works too.
 
 ### Keep prices in sync
 

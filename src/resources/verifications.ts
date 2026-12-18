@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { HttpClient, RequestOptions } from "../http.js";
+import { stripPlus } from "../number.js";
 import type {
   CheckVerificationParams,
   CreateVerificationParams,
@@ -27,7 +28,12 @@ export class Verifications {
   /** The methods a code can be sent to the number by, in the recommended order, with their prices. */
   listMethods(phone: string, opts?: RequestOptions): Promise<VerificationMethods> {
     return this.#http.json<VerificationMethods>(
-      { method: "GET", path: "/v1/verifications/methods", query: { phone }, retryable: true },
+      {
+        method: "GET",
+        path: "/v1/verifications/methods",
+        query: { phone: stripPlus(phone) },
+        retryable: true,
+      },
       opts,
     );
   }
@@ -47,7 +53,7 @@ export class Verifications {
       {
         method: "POST",
         path: "/v1/verifications",
-        body: params,
+        body: { ...params, phone: stripPlus(params.phone) },
         headers: { "Idempotency-Key": idempotencyKey },
         retryable: true,
       },

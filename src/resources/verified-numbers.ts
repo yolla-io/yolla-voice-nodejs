@@ -1,4 +1,5 @@
 import type { HttpClient, RequestOptions } from "../http.js";
+import { stripPlus } from "../number.js";
 import type { ListVerifiedNumbersParams, VerifiedNumberList } from "../types.js";
 
 export class VerifiedNumbers {
@@ -14,7 +15,15 @@ export class VerifiedNumbers {
    */
   list(params: ListVerifiedNumbersParams = {}, opts?: RequestOptions): Promise<VerifiedNumberList> {
     return this.#http.json<VerifiedNumberList>(
-      { method: "GET", path: "/v1/verified-numbers", query: { ...params }, retryable: true },
+      {
+        method: "GET",
+        path: "/v1/verified-numbers",
+        query:
+          params.phone === undefined
+            ? { ...params }
+            : { ...params, phone: stripPlus(params.phone) },
+        retryable: true,
+      },
       opts,
     );
   }
@@ -24,7 +33,7 @@ export class VerifiedNumbers {
     await this.#http.json<void>(
       {
         method: "DELETE",
-        path: `/v1/verified-numbers/${encodeURIComponent(phone)}`,
+        path: `/v1/verified-numbers/${encodeURIComponent(stripPlus(phone))}`,
         retryable: false,
       },
       opts,

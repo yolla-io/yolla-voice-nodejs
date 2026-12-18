@@ -1,4 +1,5 @@
 import type { HttpClient, RequestOptions } from "../http.js";
+import { stripPlus } from "../number.js";
 import type {
   NumberPrice,
   PriceChanges,
@@ -29,7 +30,7 @@ export class Pricing {
   }
 
   getNumberPrice(number: string, opts?: RequestOptions): Promise<NumberPrice> {
-    const path = `/v1/pricing/numbers/${encodeURIComponent(number)}`;
+    const path = `/v1/pricing/numbers/${encodeURIComponent(stripPlus(number))}`;
     return this.#http.json<NumberPrice>({ method: "GET", path, retryable: true }, opts);
   }
 
